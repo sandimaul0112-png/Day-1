@@ -1,0 +1,47 @@
+const connectBtn = document.getElementById("connectBtn");
+const statusEl = document.getElementById("status");
+const addressEl = document.getElementById("address");
+const networkEl = document.getElementById("network");
+const balanceEl = document.getElementById("balance");
+
+const FUJI_CHAIN_ID = "0xa869";
+
+connectBtn.addEventListener("click", async () => {
+  if (typeof window.ethereum === "undefined") {
+    alert("Core Wallet tidak terdeteksi");
+    return;
+  }
+
+  try {
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts",
+    });
+
+    const account = accounts[0];
+    statusEl.innerText = "Connected";
+    addressEl.innerText = account;
+
+    const chainId = await window.ethereum.request({
+      method: "eth_chainId",
+    });
+
+    if (chainId !== FUJI_CHAIN_ID) {
+      networkEl.innerText = "Wrong Network";
+      alert("Pindah ke Avalanche Fuji Testnet");
+      return;
+    }
+
+    networkEl.innerText = "Avalanche Fuji";
+
+    const balanceHex = await window.ethereum.request({
+      method: "eth_getBalance",
+      params: [account, "latest"],
+    });
+
+    const balance = parseInt(balanceHex, 16) / 1e18;
+    balanceEl.innerText = balance.toFixed(4);
+  } catch (err) {
+    console.error(err);
+    statusEl.innerText = "Failed";
+  }
+});
